@@ -169,6 +169,7 @@
         title={`Watch YouTube video ${video.title}`}
         thumbnail={video.thumbnail}
         {startSeconds}
+        seekKey={location.key}
       />
     {/key}
 

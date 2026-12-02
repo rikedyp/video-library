@@ -7,9 +7,11 @@
     /** A basename-free app path, as `navigate` takes. */
     href: string;
     children: Snippet;
+    /** Stand in for the current history entry rather than push a new one. */
+    replace?: boolean;
   }
 
-  let { href, children, onclick, ...rest }: Props = $props();
+  let { href, children, onclick, replace = false, ...rest }: Props = $props();
 
   // Resolving against the current origin is what makes an external href
   // (a config-supplied URL, say) detectable: same-origin means ours to route.
@@ -39,7 +41,7 @@
     if (rest.target && rest.target !== "_self") return;
 
     event.preventDefault();
-    navigate(target);
+    navigate(target, { replace });
   }
 </script>
 

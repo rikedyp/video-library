@@ -30,7 +30,9 @@
           href={token.href}
           target="_blank"
           rel="noopener noreferrer">{token.text}</a
-        >{:else}<Link
+        >{:else}<!-- Replace: a seek is the same page, so Back should leave
+             the video, not rewind it. --><Link
+          replace
           href={`/watch/?v=${youtubeId}&time=${token.seconds}`}
           title={`Play from ${token.text}`}>{token.text}</Link
         >{/if}
