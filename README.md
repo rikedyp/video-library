@@ -113,6 +113,20 @@ To deploy, copy `build/dist/` and `build/assets/` into that folder on the server
 
 To see which version is live, run `DyalogVideoLibrary.version` in the browser console. It reports the `version` from `package.json`.
 
+### WordPress setup
+
+The app lives on one WordPress page, id 7145, which uses the theme's Video Library template (`video-library.php`). The template renders the `main.site-main` wrapper and the `#dyalog-video-library` mount point that `index.html` copies for development. The theme's `functions.php` enqueues `dist/config.js`, the app script and its stylesheet.
+
+Every app path is served by that same page. The theme sends each single-segment path under `/video-library/` to it with this rewrite rule:
+
+```php
+add_rewrite_rule('^video-library/[^/]+/?$', 'index.php?page_id=7145', 'top');
+```
+
+The app's router then picks the view, and renders the front page for a path it doesn't know. Paths with more than one segment get WordPress's 404.
+
+WordPress caches rewrite rules in the database. After you change the rule, flush the cache: open **Settings → Permalinks** and click **Save Changes**, or run `wp rewrite flush`. If a page loads when you click through to it but gives a 404 on refresh or as a direct link, the rule is missing or the cache hasn't been flushed.
+
 ## Contributing
 
 See [AGENTS.md](AGENTS.md) for conventions. It applies to people and coding agents alike.

@@ -24,7 +24,7 @@ Optional: the Svelte team's MCP server and skills (https://svelte.dev/docs/ai/ov
 ### Where this project departs from the guide
 
 - **Shared state lives in modules, not context.** The guide prefers context to stop state leaking between users during SSR. This app is client-only, with one user per page, so it keeps shared reactive state in module-level `*.svelte.ts` files (`src/lib/state/`, `src/lib/data/`). Follow that pattern.
-- **No SvelteKit.** Routing is the small router in `src/lib/router/`: flat routes in `routes.ts`, paths with trailing slashes to match WordPress, and the `VITE_BASENAME` prefix stripped from every path. Navigate with `Link.svelte` or `navigate()`.
+- **No SvelteKit.** Routing is the small router in `src/lib/router/`: flat routes in `routes.ts`, paths with trailing slashes to match WordPress, and the `VITE_BASENAME` prefix stripped from every path. Navigate with `Link.svelte` or `navigate()`. Keep each route to a single path segment. The theme's rewrite rule forwards only those to the app (see [WordPress setup](README.md#wordpress-setup)), so a new single-segment route needs no change on the WordPress side.
 
 ## Project rules
 
