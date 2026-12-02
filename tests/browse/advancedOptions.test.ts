@@ -79,8 +79,8 @@ describe("the event column", () => {
 
     expect([...events.options].map((option) => option.value)).toEqual([
       "",
-      "dyalog-22",
       "dyalog-23",
+      "dyalog-22",
     ]);
   });
 });

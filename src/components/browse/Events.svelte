@@ -8,14 +8,6 @@
 
   loadSummaries();
 
-  // A copy: sorting in place would mutate the roster's own array. By name first,
-  // then by type, so events sit alphabetically within their type group.
-  const events = $derived(
-    [...rosters.events]
-      .sort((a, b) => a.fullname.localeCompare(b.fullname))
-      .sort((a, b) => a.type.localeCompare(b.type)),
-  );
-
   interface Group {
     type: string;
     items: DyalogEvent[];
@@ -35,7 +27,7 @@
     return groups;
   }
 
-  const groups = $derived(groupByEventType(events));
+  const groups = $derived(groupByEventType(rosters.orderedEvents));
 </script>
 
 <svelte:head>

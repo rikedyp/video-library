@@ -8,9 +8,10 @@
   import YearRangePicker from "./YearRangePicker.svelte";
 
   // An event whose slug normalised to "" would render a second option
-  // indistinguishable from Any, and select nothing.
+  // indistinguishable from Any, and select nothing. In the same order as the
+  // events page.
   const events = $derived(
-    rosters.events.filter((event) => event.shortname !== ""),
+    rosters.orderedEvents.filter((event) => event.shortname !== ""),
   );
 </script>
 

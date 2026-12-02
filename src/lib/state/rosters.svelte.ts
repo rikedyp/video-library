@@ -4,6 +4,7 @@
 import { listEvents } from "../api/events";
 import { listPresenters } from "../api/presenters";
 import type { DyalogEvent, Presenter } from "../api/types";
+import { reverseMatching } from "../utils/reverseMatching";
 
 export type RosterStatus = "loading" | "loaded" | "failed";
 
@@ -13,6 +14,28 @@ let events = $state.raw<DyalogEvent[]>([]);
 
 const namesById = $derived(new Map(presenters.map((p) => [p.id, p.name])));
 const eventsBySlug = $derived(new Map(events.map((e) => [e.shortname, e])));
+
+/** The year-numbered series listed newest first, e.g. "Dyalog '25" before "Dyalog '24". */
+const NEWEST_FIRST = [
+  /^Dyalog ['’]\d{2}$/,
+  /^APL Seeds ['’]\d{2}$/,
+  /^Functional Conf \d{4}$/,
+];
+
+const orderedEvents = $derived.by(() => {
+  // A copy: the roster's own array stays in API order.
+  const sorted = [...events].sort(
+    (a, b) =>
+      a.type.localeCompare(b.type) || a.fullname.localeCompare(b.fullname),
+  );
+
+  // One pass per series, so neither series is swapped into the other's places.
+  for (const series of NEWEST_FIRST) {
+    reverseMatching(sorted, (event) => series.test(event.fullname));
+  }
+
+  return sorted;
+});
 
 export const rosters = {
   /**
@@ -29,6 +52,14 @@ export const rosters = {
 
   get events(): DyalogEvent[] {
     return events;
+  },
+
+  /**
+   * The order to show events in. Grouped by type, A-Z by name within each type,
+   * except that the Dyalog 'XX and APL Seeds 'XX series run newest first.
+   */
+  get orderedEvents(): DyalogEvent[] {
+    return orderedEvents;
   },
 
   /**
