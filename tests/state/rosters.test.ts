@@ -70,6 +70,44 @@ describe("events", () => {
     });
   });
 
+  it("orders by type, A-Z, with the two year series newest first", async () => {
+    const titles: [string, string][] = [
+      ["Dyalog '22", "Dyalog User Meeting"],
+      ["APL Seeds '23", "APL Seeds"],
+      ["Dyalog '24", "Dyalog User Meeting"],
+      ["Webinar", "Webinar"],
+      ["APL Seeds '22", "APL Seeds"],
+      ["Dyalog '23", "Dyalog User Meeting"],
+      ["APL Seeds Special", "APL Seeds"],
+    ];
+    server.use(
+      http.get(apiEvents, () =>
+        HttpResponse.json(
+          titles.map(([title, type], id) => ({
+            id,
+            title,
+            type,
+            url_slug: `e${id}`,
+          })),
+        ),
+      ),
+    );
+
+    const rosters = await loadRosters();
+
+    expect(rosters.orderedEvents.map((e) => e.fullname)).toEqual([
+      "APL Seeds '23",
+      "APL Seeds '22",
+      "APL Seeds Special",
+      "Dyalog '24",
+      "Dyalog '23",
+      "Dyalog '22",
+      "Webinar",
+    ]);
+    // The roster itself keeps the API's order.
+    expect(rosters.events.map((e) => e.fullname)[0]).toBe("Dyalog '22");
+  });
+
   it("asks only for events that have videos", async () => {
     const seen: URL[] = [];
     server.events.on("request:start", ({ request }) => {
